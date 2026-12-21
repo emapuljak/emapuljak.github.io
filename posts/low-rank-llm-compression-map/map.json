@@ -1,0 +1,1135 @@
+{
+  "title": "Low-rank compression of LLM weights: a map, 2013 to December 2026",
+  "as_of": "2026-12-15",
+  "summary": "94 papers that compress LLM weights by low-rank factorization, from pre-LLM roots to December 2026, grouped into 10 bands by what each method improves. Activity took off after ASVD (2023) and SVD-LLM's whitening (2024). 2025 is the busiest year in this collection (34 papers), mostly rank allocation, fixes for error that builds up across layers, and MoE compression. In 2026 the frontier moved to loss-aware objectives (Fisher, K-FAC, logits) and to fitting on shifted inputs (SAES-SVD, AA-SVD). Low-rank also lives on as the corrector inside sparse and quantized hybrids. A June 2026 study found that tensor formats (Tucker, TT) do not beat matrix SVD at equal compression.",
+  "scope": "Included: methods that compress the weights of trained LLMs (and a few pre-LLM roots) with low-rank, SVD, PCA, Nyström, CUR or tensor factorization, alone or combined with sparsity or quantization. Excluded: LoRA-style fine-tuning adapters, low-rank KV-cache compression, and minor arXiv-only variants.",
+  "how_to_read": "first_public_year = year of first public release (usually arXiv), which can be earlier than the venue year. builds_on = the method it directly extends. kind = 'analysis' marks studies rather than new methods.",
+  "papers_per_year": {
+    "≤2022": 5,
+    "2023": 9,
+    "2024": 20,
+    "2025": 34,
+    "2026": 26
+  },
+  "bands": [
+    {
+      "id": 1,
+      "name": "Fit to the data: activation-aware SVD",
+      "short_name": "Fit to the data",
+      "idea": "Minimize output error ‖WX − W′X‖ on calibration data instead of raw weight error ‖W − W′‖.",
+      "methods": [
+        {
+          "name": "Truncated SVD",
+          "first_public_year": "≤2022",
+          "date": "",
+          "venue": "",
+          "summary": "Eckart–Young optimal truncation; used on speech DNNs (2013) and CNNs (2014)",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "",
+          "url": ""
+        },
+        {
+          "name": "SVD + KD",
+          "first_public_year": "≤2022",
+          "date": "2020",
+          "venue": "",
+          "summary": "BERT era (Noach & Goldberg)",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "Compressing Pre-trained Language Models by Matrix Decomposition (Noach & Goldberg)",
+          "url": ""
+        },
+        {
+          "name": "DRONE",
+          "first_public_year": "≤2022",
+          "date": "",
+          "venue": "NeurIPS 2021",
+          "summary": "Data-aware low-rank for NLP models",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "DRONE: Data-aware Low-rank Compression for Large NLP Models",
+          "url": ""
+        },
+        {
+          "name": "ASVD",
+          "first_public_year": "2023",
+          "date": "Dec 2023",
+          "venue": "",
+          "summary": "Activation-scaled SVD + layer rank search",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "ASVD: Activation-aware Singular Value Decomposition for Compressing Large Language Models",
+          "url": "https://arxiv.org/abs/2312.05821"
+        },
+        {
+          "name": "SVD-LLM",
+          "first_public_year": "2024",
+          "date": "",
+          "venue": "ICLR 2025",
+          "summary": "Cholesky whitening: each cut σ maps to its loss",
+          "builds_on": "ASVD",
+          "kind": "method",
+          "paper_title": "SVD-LLM: Truncation-aware Singular Value Decomposition for Large Language Model Compression",
+          "url": "https://arxiv.org/abs/2403.07378"
+        },
+        {
+          "name": "COALA",
+          "first_public_year": "2025",
+          "date": "",
+          "venue": "NeurIPS 2025",
+          "summary": "QR instead of Gram inverse: stable, GPU-parallel",
+          "builds_on": "SVD-LLM",
+          "kind": "method",
+          "paper_title": "COALA: Numerically Stable and Efficient Framework for Context-Aware Low-Rank Approximation",
+          "url": "https://arxiv.org/abs/2507.07580"
+        },
+        {
+          "name": "NSVD",
+          "first_public_year": "2025",
+          "date": "Mar 2025",
+          "venue": "",
+          "summary": "Nested activation-aware decomposition",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "Large Language Model Compression via the Nested Activation-Aware Decomposition",
+          "url": "https://arxiv.org/abs/2503.17101"
+        },
+        {
+          "name": "Swift-SVD",
+          "first_public_year": "2026",
+          "date": "",
+          "venue": "ICML 2026",
+          "summary": "Closed form without repeated SVDs; dynamic ranks",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "Swift-SVD: Theoretical Optimality Meets Practical Efficiency in Low-Rank LLM Compression",
+          "url": "https://arxiv.org/abs/2604.01609"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Fit to the loss: Fisher, Hessian & output-aware",
+      "short_name": "Fit to the loss",
+      "idea": "Weight each error by how much it moves the loss or logits (Fisher, K-FAC, two-sided whitening).",
+      "methods": [
+        {
+          "name": "FWSVD",
+          "first_public_year": "≤2022",
+          "date": "",
+          "venue": "ICLR 2022",
+          "summary": "Fisher-weighted rows (diagonal approximation)",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "Language model compression with weighted low-rank factorization",
+          "url": "https://arxiv.org/abs/2207.00112"
+        },
+        {
+          "name": "TFWSVD",
+          "first_public_year": "≤2022",
+          "date": "2022",
+          "venue": "",
+          "summary": "Solves full Fisher weighting numerically",
+          "builds_on": "FWSVD",
+          "kind": "method",
+          "paper_title": "Numerical Optimizations for Weighted Low-rank Estimation on Language Model",
+          "url": "https://arxiv.org/abs/2211.09718"
+        },
+        {
+          "name": "GFWSVD",
+          "first_public_year": "2025",
+          "date": "May 2025",
+          "venue": "ICML 2026",
+          "summary": "Kronecker-factored Fisher weighting",
+          "builds_on": "FWSVD",
+          "kind": "method",
+          "paper_title": "Generalized Fisher-Weighted SVD: Scalable Kronecker-Factored Fisher Approximation for Compressing Large Language Models",
+          "url": "https://arxiv.org/abs/2505.17974"
+        },
+        {
+          "name": "KFAC-SVD",
+          "first_public_year": "2026",
+          "date": "",
+          "venue": "ICML 2026",
+          "summary": "Token-wise Fisher; avoids GFWSVD's rank collapse",
+          "builds_on": "GFWSVD",
+          "kind": "method",
+          "paper_title": "Advancing SVD-based LLM Compression via Layer-Wise Error Model Search",
+          "url": "https://proceedings.mlr.press/v306/thoma26a.html"
+        },
+        {
+          "name": "OBD-LLM",
+          "first_public_year": "2026",
+          "date": "Apr 2026",
+          "venue": "",
+          "summary": "K-FAC Hessian → two-sided whitening, closed form",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "Optimal Brain Decomposition for Accurate LLM Low-Rank Approximation",
+          "url": "https://arxiv.org/abs/2604.00821"
+        },
+        {
+          "name": "IO-SVD",
+          "first_public_year": "2026",
+          "date": "May 2026",
+          "venue": "",
+          "summary": "Input + output whitening, KL-aware, adaptive ranks",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "IO-SVD: Input-Output Whitened SVD for Adaptive-Rank LLM Compression",
+          "url": ""
+        },
+        {
+          "name": "ZS-SVD",
+          "first_public_year": "2026",
+          "date": "Feb 2026",
+          "venue": "",
+          "summary": "Truncation that balances loss sensitivity",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "Zero Sum SVD: Balancing Loss Sensitivity for Low Rank LLM Compression",
+          "url": "https://arxiv.org/abs/2602.02848"
+        },
+        {
+          "name": "Beyond Variance",
+          "first_public_year": "2026",
+          "date": "2026",
+          "venue": "",
+          "summary": "Picks subspaces by Fisher, not by variance",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "Beyond Variance: Knowledge-Aware LLM Compression via Fisher-Aligned Subspace Diagnostics",
+          "url": ""
+        },
+        {
+          "name": "SVD-Surgeon",
+          "first_public_year": "2026",
+          "date": "",
+          "venue": "NeurIPS 2026",
+          "summary": "Optimal Brain Surgeon on singular values",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "SVD-Surgeon: Optimal Singular-Value Surgery for Large Language Model Compression",
+          "url": "https://arxiv.org/abs/2606.23568"
+        },
+        {
+          "name": "Complete-SVD",
+          "first_public_year": "2026",
+          "date": "Nov 2026",
+          "venue": "",
+          "summary": "Matches logits (functional norm), closed form",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "Complete-SVD: A Functional Norm Approach to Low-Rank LLM Compression",
+          "url": "https://arxiv.org/abs/2611.26059"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Stop errors piling up: shifted inputs & block repair",
+      "short_name": "Stop errors piling up",
+      "idea": "Account for error from earlier compressed layers: fit on shifted inputs, reuse residuals, refine whole blocks.",
+      "methods": [
+        {
+          "name": "Lillama",
+          "first_public_year": "2024",
+          "date": "",
+          "venue": "NAACL 2025",
+          "summary": "Low-rank feature distillation, layer by layer",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "Lillama: Large Language Models Compression with Low-Rank Feature Distillation",
+          "url": "https://arxiv.org/abs/2412.16719"
+        },
+        {
+          "name": "Dobi-SVD",
+          "first_public_year": "2025",
+          "date": "",
+          "venue": "ICLR 2025",
+          "summary": "Learned cut points on activations; IPCA update",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "Dobi-SVD: Differentiable SVD for LLM Compression and Some New Perspectives",
+          "url": "https://arxiv.org/abs/2502.02723"
+        },
+        {
+          "name": "MPIFA",
+          "first_public_year": "2025",
+          "date": "",
+          "venue": "ICML 2025",
+          "summary": "Lossless pivot-row factors + error-aware rebuild",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "Pivoting Factorization: A Compact Meta Low-Rank Representation of Sparsity for Efficient Inference in Large Language Models",
+          "url": "https://arxiv.org/abs/2501.19090"
+        },
+        {
+          "name": "AdaSVD",
+          "first_public_year": "2025",
+          "date": "Feb 2025",
+          "venue": "",
+          "summary": "Alternating U/V compensation + adaptive ratios",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "AdaSVD: Adaptive Singular Value Decomposition for Large Language Models",
+          "url": "https://arxiv.org/abs/2502.01403"
+        },
+        {
+          "name": "ERC-SVD",
+          "first_public_year": "2025",
+          "date": "2025",
+          "venue": "",
+          "summary": "Was ResSVD; reuses residual, last layers only",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "ERC-SVD: Error-Controlled SVD for Large Language Model Compression (first released as ResSVD)",
+          "url": "https://arxiv.org/abs/2505.20112"
+        },
+        {
+          "name": "CALR",
+          "first_public_year": "2025",
+          "date": "Aug 2025",
+          "venue": "",
+          "summary": "Parallel low-rank module corrects the residual",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "CALR: Corrective Adaptive Low-Rank Decomposition for Efficient Large Language Model Layer Compression",
+          "url": "https://arxiv.org/abs/2508.16680"
+        },
+        {
+          "name": "SAES-SVD",
+          "first_public_year": "2026",
+          "date": "",
+          "venue": "ICLR 2026",
+          "summary": "Local + accumulated error in one objective",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "SAES-SVD: Self-Adaptive Suppression of Accumulated and Local Errors for SVD-based LLM Compression",
+          "url": "https://arxiv.org/abs/2602.03051"
+        },
+        {
+          "name": "AA-SVD",
+          "first_public_year": "2026",
+          "date": "Apr 2026",
+          "venue": "",
+          "summary": "Fits shifted inputs + tunes each block",
+          "builds_on": "SVD-LLM",
+          "kind": "method",
+          "paper_title": "AA-SVD: Anchored and Adaptive SVD for Large Language Model Compression",
+          "url": "https://arxiv.org/abs/2604.02119"
+        },
+        {
+          "name": "Error-propagation study",
+          "first_public_year": "2026",
+          "date": "Aug 2026",
+          "venue": "",
+          "summary": "How calibration & truncation errors propagate",
+          "builds_on": null,
+          "kind": "analysis",
+          "paper_title": "Understanding Calibration and Truncation Error Propagation in Training-Free Low-Rank Compression for LLMs",
+          "url": "https://arxiv.org/abs/2608.08506"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "How much rank where: rank allocation",
+      "short_name": "Rank allocation",
+      "idea": "Give each layer or matrix its own rank under one budget (search, masks, ILP, evolution).",
+      "methods": [
+        {
+          "name": "ARS",
+          "first_public_year": "2024",
+          "date": "",
+          "venue": "NAACL 2024",
+          "summary": "Learned binary masks choose the ranks",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "Adaptive Rank Selections for Low-Rank Approximation of Language Models",
+          "url": "https://aclanthology.org/2024.naacl-long.13/"
+        },
+        {
+          "name": "Bolaco",
+          "first_public_year": "2024",
+          "date": "",
+          "venue": "ACL 2024 Findings",
+          "summary": "Bayesian optimization of ranks",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "Feature-based Low-Rank Compression of Large Language Models via Bayesian Optimization",
+          "url": "https://arxiv.org/abs/2405.10616"
+        },
+        {
+          "name": "SVD-LLM V2",
+          "first_public_year": "2025",
+          "date": "",
+          "venue": "NAACL 2025",
+          "summary": "Per-layer ratios + loss-optimal cut",
+          "builds_on": "SVD-LLM",
+          "kind": "method",
+          "paper_title": "SVD-LLM V2: Optimizing Singular Value Truncation for Large Language Model Compression",
+          "url": "https://aclanthology.org/2025.naacl-long.217/"
+        },
+        {
+          "name": "DipSVD",
+          "first_public_year": "2025",
+          "date": "Jun 2025",
+          "venue": "",
+          "summary": "Protects key channels and key layers",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "DipSVD: Dual-importance Protected SVD for Efficient LLM Compression",
+          "url": "https://arxiv.org/abs/2506.20353"
+        },
+        {
+          "name": "D-Rank",
+          "first_public_year": "2025",
+          "date": "Sep 2025",
+          "venue": "",
+          "summary": "Ranks from each layer's effective rank",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "Layer-wise dynamic rank for compressing large language models",
+          "url": ""
+        },
+        {
+          "name": "Duo-SVD",
+          "first_public_year": "2025",
+          "date": "Oct 2025",
+          "venue": "",
+          "summary": "Keeps high-error columns; module-level ranks",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "Beyond Uniform SVD: Dual-Level Optimization across Columns and Modules for LLM Compression",
+          "url": "https://arxiv.org/abs/2510.19385"
+        },
+        {
+          "name": "Pareto LR",
+          "first_public_year": "2025",
+          "date": "Oct 2025",
+          "venue": "",
+          "summary": "Activation-informed Pareto rank search",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "Activation-Informed Pareto-Guided Low-Rank Compression for Efficient LLM/VLM",
+          "url": "https://arxiv.org/abs/2510.05544"
+        },
+        {
+          "name": "FermiGrad",
+          "first_public_year": "2025",
+          "date": "Dec 2025",
+          "venue": "",
+          "summary": "Global ranks via a Fermi function (+ PivGa)",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "Globally optimized SVD compression of LLMs via Fermi-function-based rank selection and gauge fixing",
+          "url": ""
+        },
+        {
+          "name": "Rank masks",
+          "first_public_year": "2025",
+          "date": "Dec 2025",
+          "venue": "",
+          "summary": "Differentiable rank selection, no fine-tuning",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "Low-Rank Compression of Language Models via Differentiable Rank Selection",
+          "url": "https://arxiv.org/abs/2512.13733"
+        },
+        {
+          "name": "LEMS",
+          "first_public_year": "2026",
+          "date": "",
+          "venue": "ICML 2026",
+          "summary": "Calibrated layer error model → ILP over ranks",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "Advancing SVD-based LLM Compression via Layer-Wise Error Model Search",
+          "url": "https://proceedings.mlr.press/v306/thoma26a.html"
+        },
+        {
+          "name": "NIDA-SVD",
+          "first_public_year": "2026",
+          "date": "Jul 2026",
+          "venue": "",
+          "summary": "Neuron importance + data-aware SVD",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "Compressing What Matters: Neuron Importance Meets Data-Aware Low Rank Approximation for Language Model Compression",
+          "url": "https://arxiv.org/abs/2607.18284"
+        },
+        {
+          "name": "3-level opt.",
+          "first_public_year": "2026",
+          "date": "Sep 2026",
+          "venue": "",
+          "summary": "Optimizes per matrix, per layer and globally",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "Per-Matrix Optimality Is Not Enough: Three-Level Optimization for Low-Rank LLM Compression",
+          "url": "https://arxiv.org/abs/2609.15838"
+        },
+        {
+          "name": "GA-SVD",
+          "first_public_year": "2026",
+          "date": "Oct 2026",
+          "venue": "",
+          "summary": "Generation-aware; evolutionary ranks, up to 70B",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "GA-SVD: Generation-aware Singular Value Decomposition for LLM Compression",
+          "url": "https://arxiv.org/abs/2610.15398"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Shrink the hidden size: structured & feature-space",
+      "short_name": "Shrink the hidden size",
+      "idea": "Project features with PCA, Nyström or CUR and fold the projections into the weights.",
+      "methods": [
+        {
+          "name": "AFM",
+          "first_public_year": "2023",
+          "date": "2023",
+          "venue": "",
+          "summary": "Features are low-rank even when weights aren't",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "Compressing Transformers: Features Are Low-Rank, but Weights Are Not!",
+          "url": ""
+        },
+        {
+          "name": "LoRD",
+          "first_public_year": "2023",
+          "date": "Sep 2023",
+          "venue": "",
+          "summary": "One-shot low-rank for code LLMs",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "LORD: Low Rank Decomposition Of Monolingual Code LLMs For One-Shot Compression",
+          "url": "https://arxiv.org/abs/2309.14021"
+        },
+        {
+          "name": "LLM-ROM",
+          "first_public_year": "2023",
+          "date": "Dec 2023",
+          "venue": "",
+          "summary": "Reduced-order modelling of features",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "Rethinking Compression: Reduced Order Modelling of Latent Features in Large Language Models",
+          "url": "https://arxiv.org/abs/2312.07046"
+        },
+        {
+          "name": "SliceGPT",
+          "first_public_year": "2024",
+          "date": "",
+          "venue": "ICLR 2024",
+          "summary": "PCA rotation, then delete rows & columns",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "SliceGPT: Compress Large Language Models by Deleting Rows and Columns",
+          "url": ""
+        },
+        {
+          "name": "LoRAP",
+          "first_public_year": "2024",
+          "date": "",
+          "venue": "ICML 2024",
+          "summary": "Low-rank attention + pruned FFN",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "LoRAP: Transformer Sub-Layers Deserve Differentiated Structured Compression for Large Language Models",
+          "url": "https://arxiv.org/abs/2404.09695"
+        },
+        {
+          "name": "SFSD-LLM",
+          "first_public_year": "2024",
+          "date": "",
+          "venue": "ACL 2024",
+          "summary": "Surgical feature-space decomposition",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "Surgical Feature-Space Decomposition of LLMs: Why, When and How?",
+          "url": "https://arxiv.org/abs/2405.13039"
+        },
+        {
+          "name": "MoDeGPT",
+          "first_public_year": "2024",
+          "date": "",
+          "venue": "ICLR 2025",
+          "summary": "Nyström, CR & SVD on module pairs",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "MoDeGPT: Modular Decomposition for Large Language Model Compression",
+          "url": "https://arxiv.org/abs/2408.09632"
+        },
+        {
+          "name": "ESPACE",
+          "first_public_year": "2024",
+          "date": "",
+          "venue": "NeurIPS 2024",
+          "summary": "Projects activations instead of weights",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "ESPACE: Dimensionality Reduction of Activations for Model Compression",
+          "url": "https://arxiv.org/abs/2410.05437"
+        },
+        {
+          "name": "CLOVER",
+          "first_public_year": "2024",
+          "date": "Nov 2024",
+          "venue": "",
+          "summary": "SVD on attention pairs guides pruning",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "CLOVER: Cross-Layer Orthogonal Vectors Pruning and Fine-Tuning",
+          "url": ""
+        },
+        {
+          "name": "CURing",
+          "first_public_year": "2025",
+          "date": "Jan 2025",
+          "venue": "",
+          "summary": "CUR: keeps real rows & columns of W",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "CURing Large Models: Compression via CUR Decomposition",
+          "url": "https://arxiv.org/abs/2501.04211"
+        },
+        {
+          "name": "GRASP",
+          "first_public_year": "2025",
+          "date": "Jan 2025",
+          "venue": "",
+          "summary": "Swaps redundant layers for singular params",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "GRASP: Replace Redundant Layers with Adaptive Singular Parameters for Efficient Model Compression",
+          "url": ""
+        },
+        {
+          "name": "FLAT-LLM",
+          "first_public_year": "2025",
+          "date": "",
+          "venue": "EACL 2026 Findings",
+          "summary": "Head-wise PCA absorbed into weights",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "FLAT-LLM: Fine-grained Low-rank Activation Space Transformation for Large Language Model Compression",
+          "url": "https://arxiv.org/abs/2505.23966"
+        },
+        {
+          "name": "LRCC",
+          "first_public_year": "2026",
+          "date": "Oct 2026",
+          "venue": "",
+          "summary": "Low-rank + conditional computation",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "LRCC: Generalizing Low-Rank Compression with Conditional Computation",
+          "url": "https://arxiv.org/abs/2610.08858"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Sparse + low-rank: W ≈ S + L",
+      "short_name": "Sparse + low-rank",
+      "idea": "A sparse part keeps the outliers and a low-rank part carries the rest (robust-PCA style).",
+      "methods": [
+        {
+          "name": "LoSparse",
+          "first_public_year": "2023",
+          "date": "",
+          "venue": "ICML 2023",
+          "summary": "Low-rank + sparse, with training",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "LoSparse: Structured Compression of Large Language Models based on Low-Rank and Sparse Approximation",
+          "url": "https://arxiv.org/abs/2306.11222"
+        },
+        {
+          "name": "OATS",
+          "first_public_year": "2024",
+          "date": "",
+          "venue": "ICLR 2025",
+          "summary": "Outlier-scaled S + L, no retraining",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "OATS: Outlier-Aware Pruning Through Sparse and Low Rank Decomposition",
+          "url": "https://arxiv.org/abs/2409.13652"
+        },
+        {
+          "name": "HASSLE-free",
+          "first_public_year": "2025",
+          "date": "",
+          "venue": "CPAL 2025",
+          "summary": "Layer-wise loss, alternating min; 2:4 + rank",
+          "builds_on": "OATS",
+          "kind": "method",
+          "paper_title": "HASSLE-free: A unified Framework for Sparse plus Low-Rank Matrix Decomposition for LLMs",
+          "url": "https://arxiv.org/abs/2502.00899"
+        },
+        {
+          "name": "SoLA",
+          "first_public_year": "2025",
+          "date": "",
+          "venue": "AAAI 2025",
+          "summary": "Hot FFN neurons stay dense, SVD for the rest",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "SoLA: Leveraging Soft Activation Sparsity and Low-Rank Decomposition for Large Language Model Compression",
+          "url": "https://ojs.aaai.org/index.php/AAAI/article/view/33923"
+        },
+        {
+          "name": "Global R+S",
+          "first_public_year": "2025",
+          "date": "",
+          "venue": "ICLR 2026",
+          "summary": "Jointly picks singular values & nonzeros",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "Large Language Model Compression with Global Rank and Sparsity Optimization",
+          "url": "https://arxiv.org/abs/2505.03801"
+        },
+        {
+          "name": "Learn S+L",
+          "first_public_year": "2025",
+          "date": "",
+          "venue": "NeurIPS 2025",
+          "summary": "Learning chooses the S + L structure",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "Compress Large Language Models via Collaboration Between Learning and Matrix Approximation",
+          "url": "https://neurips.cc/virtual/2025/poster/119963"
+        },
+        {
+          "name": "3BASiL",
+          "first_public_year": "2026",
+          "date": "Mar 2026",
+          "venue": "",
+          "summary": "Algorithmic framework for S + LR",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "3BASiL: An Algorithmic Framework for Sparse plus Low-Rank Compression of LLMs",
+          "url": "https://arxiv.org/abs/2603.01376"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Low-rank + quantization: W ≈ Q + LR",
+      "short_name": "Low-rank + quantization",
+      "idea": "Quantize the weights and let a small low-rank term absorb the quantization error (also for fine-tune deltas).",
+      "methods": [
+        {
+          "name": "LoRC",
+          "first_public_year": "2023",
+          "date": "2023",
+          "venue": "",
+          "summary": "ZeroQuant-V2's low-rank error compensation",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "ZeroQuant-V2: Exploring Post-training Quantization in LLMs from Comprehensive Study to Low Rank Compensation",
+          "url": ""
+        },
+        {
+          "name": "LPLR",
+          "first_public_year": "2023",
+          "date": "",
+          "venue": "NeurIPS 2023",
+          "summary": "Randomized low-rank, low-precision factors",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "Matrix Compression via Randomized Low Rank and Low Precision Factorization",
+          "url": "https://arxiv.org/abs/2310.11028"
+        },
+        {
+          "name": "LQER",
+          "first_public_year": "2024",
+          "date": "",
+          "venue": "ICML 2024",
+          "summary": "Activation-scaled SVD of the quant error",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "LQER: Low-Rank Quantization Error Reconstruction for LLMs",
+          "url": "https://arxiv.org/abs/2402.02446"
+        },
+        {
+          "name": "CALDERA",
+          "first_public_year": "2024",
+          "date": "",
+          "venue": "NeurIPS 2024",
+          "summary": "Q + LR with every part low-bit",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "Compressing Large Language Models using Low Rank and Low Precision Decomposition",
+          "url": "https://arxiv.org/abs/2405.18886"
+        },
+        {
+          "name": "QERA",
+          "first_public_year": "2024",
+          "date": "",
+          "venue": "ICLR 2025",
+          "summary": "Closed-form optimal correction",
+          "builds_on": "LQER",
+          "kind": "method",
+          "paper_title": "QERA: An Analytical Framework for Quantization Error Reconstruction",
+          "url": "https://arxiv.org/abs/2410.06040"
+        },
+        {
+          "name": "SLiM",
+          "first_public_year": "2024",
+          "date": "",
+          "venue": "ICML 2025",
+          "summary": "Quant + 2:4 sparsity + low-rank, one shot",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "SLiM: One-shot Quantization and Sparsity with Low-rank Approximation for LLM Weight Compression",
+          "url": "https://arxiv.org/abs/2410.09615"
+        },
+        {
+          "name": "Delta-CoMe",
+          "first_public_year": "2024",
+          "date": "",
+          "venue": "NeurIPS 2024",
+          "summary": "Mixed-bit singular vectors for fine-tune deltas",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "Delta-CoMe: Training-Free Delta-Compression with Mixed-Precision for Large Language Models",
+          "url": "https://arxiv.org/abs/2406.08903"
+        },
+        {
+          "name": "ASER",
+          "first_public_year": "2025",
+          "date": "",
+          "venue": "AAAI 2025",
+          "summary": "Whitened-SVD error reconstruction + smoothing",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "ASER: Activation Smoothing and Error Reconstruction for Large Language Model Quantization",
+          "url": ""
+        },
+        {
+          "name": "LittleBit",
+          "first_public_year": "2025",
+          "date": "",
+          "venue": "NeurIPS 2025",
+          "summary": "Latent factorization for ultra-low bits",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "LittleBit: Ultra Low-Bit Quantization via Latent Factorization",
+          "url": ""
+        },
+        {
+          "name": "ITERA-LLM",
+          "first_public_year": "2025",
+          "date": "May 2025",
+          "venue": "",
+          "summary": "Iterative SVD compensation, sub-8-bit",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "ITERA-LLM: Boosting Sub-8-Bit Large Language Model Inference via Iterative Tensor Decomposition",
+          "url": ""
+        },
+        {
+          "name": "PrinMix",
+          "first_public_year": "2025",
+          "date": "Jun 2025",
+          "venue": "",
+          "summary": "SVD-based delta quantization via ILP",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "Enhancing Delta Compression in LLMs via SVD-based Quantization Error Minimization",
+          "url": ""
+        },
+        {
+          "name": "Diff. bits",
+          "first_public_year": "2026",
+          "date": "",
+          "venue": "NeurIPS 2026",
+          "summary": "Co-optimizes pruning & quant via SVD",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "Differentiable Bit-Widths: Co-optimizing Pruning and Quantization via SVD for Ultra-Efficient LLM Compression",
+          "url": ""
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Share across layers & experts (incl. MoE)",
+      "short_name": "Share across layers & experts",
+      "idea": "Reuse one basis across layers or experts and store only small per-layer or per-expert parts.",
+      "methods": [
+        {
+          "name": "Basis Sharing",
+          "first_public_year": "2024",
+          "date": "",
+          "venue": "ICLR 2025",
+          "summary": "One SVD basis shared across layers",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "Basis Sharing: Cross-Layer Parameter Sharing for Large Language Model Compression",
+          "url": "https://arxiv.org/abs/2410.03765"
+        },
+        {
+          "name": "FiPS",
+          "first_public_year": "2024",
+          "date": "Nov 2024",
+          "venue": "",
+          "summary": "Shared bases + sparse projections (MLPs)",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "Learning Fine-grained Parameter Sharing via Sparse Tensor Decomposition",
+          "url": ""
+        },
+        {
+          "name": "SWSC",
+          "first_public_year": "2025",
+          "date": "Jan 2025",
+          "venue": "",
+          "summary": "Clusters similar channels, SVD fixes error",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "SWSC: Shared Weight for Similar Channel in LLM",
+          "url": ""
+        },
+        {
+          "name": "D²-MoE",
+          "first_public_year": "2025",
+          "date": "Feb 2025",
+          "venue": "",
+          "summary": "Shared base + SVD of each expert's delta",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "Delta Decompression for MoE-based LLMs Compression",
+          "url": "https://arxiv.org/abs/2502.17298"
+        },
+        {
+          "name": "MoE-SVD",
+          "first_public_year": "2025",
+          "date": "",
+          "venue": "ICML 2025",
+          "summary": "Selective SVD of experts, no training",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "MoE-SVD: Structured Mixture-of-Experts LLMs Compression via Singular Value Decomposition",
+          "url": "https://proceedings.mlr.press/v267/li25az.html"
+        },
+        {
+          "name": "MoLAE",
+          "first_public_year": "2025",
+          "date": "Mar 2025",
+          "venue": "",
+          "summary": "Experts share one latent matrix",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "MoLAE: Mixture of Latent Experts for Parameter-Efficient Language Models",
+          "url": "https://arxiv.org/abs/2503.23100"
+        },
+        {
+          "name": "Sub-MoE",
+          "first_public_year": "2025",
+          "date": "",
+          "venue": "AAAI 2026",
+          "summary": "Joint SVD to merge expert clusters",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "Sub-MoE: Efficient Mixture-of-Expert LLMs Compression via Subspace Expert Merging",
+          "url": "https://arxiv.org/abs/2506.23266"
+        },
+        {
+          "name": "MoBE",
+          "first_public_year": "2025",
+          "date": "Aug 2025",
+          "venue": "",
+          "summary": "Mixture of basis experts",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "MoBE: Mixture-of-Basis-Experts for Compressing MoE-based LLMs",
+          "url": "https://arxiv.org/abs/2508.05257"
+        },
+        {
+          "name": "RFID-MoE",
+          "first_public_year": "2026",
+          "date": "Feb 2026",
+          "venue": "",
+          "summary": "Ranks follow expert usage; residual rebuilt",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "",
+          "url": "https://arxiv.org/abs/2602.09316"
+        },
+        {
+          "name": "KBVQ-MoE",
+          "first_public_year": "2026",
+          "date": "Feb 2026",
+          "venue": "",
+          "summary": "KLT-guided shared SVD + vector quant",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "KBVQ-MoE: KLT-guided SVD with Bias-Corrected Vector Quantization for MoE Large Language Models",
+          "url": "https://arxiv.org/abs/2602.11184"
+        },
+        {
+          "name": "Shared basis",
+          "first_public_year": "2026",
+          "date": "Oct 2026",
+          "venue": "",
+          "summary": "Data-free MoE low-rank factorization",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "Shared Low-rank Basis Factorization for Data-free Mixture-of-Experts Compression",
+          "url": "https://arxiv.org/abs/2610.09342"
+        },
+        {
+          "name": "Cross-layer coupling study",
+          "first_public_year": "2026",
+          "date": "May 2026",
+          "venue": "",
+          "summary": "Limits of cross-layer subspace coupling",
+          "builds_on": null,
+          "kind": "analysis",
+          "paper_title": "Cross-Layer Subspace Coupling for LLM Compression: A Unifying Framework and Its Empirical Limits",
+          "url": "https://arxiv.org/abs/2605.30836"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Tensor decompositions: Tucker, TT, MPO",
+      "short_name": "Tensor decompositions",
+      "idea": "Stack heads, layers or experts into a tensor and factor them jointly.",
+      "methods": [
+        {
+          "name": "TensorGPT",
+          "first_public_year": "2023",
+          "date": "Jul 2023",
+          "venue": "",
+          "summary": "Tensor-train embedding layer",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "TensorGPT: Efficient Compression of the Embedding Layer in LLMs based on the Tensor-Train Decomposition",
+          "url": "https://arxiv.org/abs/2307.00526"
+        },
+        {
+          "name": "CompactifAI",
+          "first_public_year": "2024",
+          "date": "Jan 2024",
+          "venue": "",
+          "summary": "Tensor networks (MPO) for LLMs",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "CompactifAI: Extreme Compression of Large Language Models using Quantum-Inspired Tensor Networks",
+          "url": ""
+        },
+        {
+          "name": "TRAWL",
+          "first_public_year": "2024",
+          "date": "Jun 2024",
+          "venue": "",
+          "summary": "Stacks weights, decomposes to denoise",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "TRAWL: Tensor Reduced and Approximated Weights for Large Language Models",
+          "url": "https://arxiv.org/abs/2406.17261"
+        },
+        {
+          "name": "TensorLLM",
+          "first_public_year": "2025",
+          "date": "Jan 2025",
+          "venue": "",
+          "summary": "Tucker across attention heads",
+          "builds_on": "TRAWL",
+          "kind": "method",
+          "paper_title": "TensorLLM: Tensorising Multi-Head Attention for Enhanced Reasoning and Compression in LLMs",
+          "url": "https://arxiv.org/abs/2501.15674"
+        },
+        {
+          "name": "LeSTD",
+          "first_public_year": "2026",
+          "date": "",
+          "venue": "ICLR 2026",
+          "summary": "Shared basis + sparse Tucker core",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "LeSTD: LLM Compression via Learning-based Sparse Tensor Decomposition",
+          "url": "https://iclr.cc/virtual/2026/poster/10011895"
+        },
+        {
+          "name": "TD-MoE",
+          "first_public_year": "2026",
+          "date": "",
+          "venue": "ICLR 2026",
+          "summary": "All experts as one 3-D tensor, whitened",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "TD-MoE: Tensor Decomposition for MoE Models",
+          "url": "https://iclr.cc/virtual/2026/poster/10010804"
+        },
+        {
+          "name": "Rethinking tensors",
+          "first_public_year": "2026",
+          "date": "Jun 2026",
+          "venue": "",
+          "summary": "Tucker/TT lose to matrix SVD; RTN quant wins",
+          "builds_on": null,
+          "kind": "analysis",
+          "paper_title": "Rethinking the Role of Tensor Decompositions in Post-Training LLM Compression",
+          "url": "https://arxiv.org/abs/2606.03465"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Rank as a regularizer",
+      "short_name": "Rank as a regularizer",
+      "idea": "Cut rank to denoise, or train so weights compress better later.",
+      "methods": [
+        {
+          "name": "LASER",
+          "first_public_year": "2023",
+          "date": "",
+          "venue": "ICLR 2024",
+          "summary": "Cutting rank in late MLPs can aid reasoning",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "The Truth is in There: Improving Reasoning in Language Models with Layer-Selective Rank Reduction",
+          "url": "https://arxiv.org/abs/2312.13558"
+        },
+        {
+          "name": "LR Prehab",
+          "first_public_year": "2025",
+          "date": "Dec 2025",
+          "venue": "",
+          "summary": "Prepares networks before SVD",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "Low-Rank Prehab: Preparing Neural Networks for SVD Compression",
+          "url": "https://arxiv.org/abs/2512.01980"
+        },
+        {
+          "name": "Spectral WD",
+          "first_public_year": "2026",
+          "date": "Oct 2026",
+          "venue": "NeurIPS 2026 OPT workshop",
+          "summary": "Train-time decay lowers rank; helps SVD-LLM",
+          "builds_on": null,
+          "kind": "method",
+          "paper_title": "Spectral Weight Decay: Inducing Low-Rank Structure in Neural Network Weights",
+          "url": "https://arxiv.org/abs/2610.11730"
+        }
+      ]
+    }
+  ],
+  "caveats": [
+    "Summaries are one-line paraphrases written from abstracts, conference pages and curated paper lists, not from full reads of every paper.",
+    "Links point to arXiv abstract pages or proceedings pages found during research; entries without a url still need one. Check links and venues before publishing.",
+    "The collection is broad but not exhaustive; the long tail of minor variants is left out."
+  ]
+}

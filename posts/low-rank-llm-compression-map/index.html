@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Low-Rank Compression of LLM Weights: A Map</title>
+<meta name="description" content="94 papers that compress LLM weights by low-rank factorization, from pre-LLM roots to December 2026, grouped into 10 bands by what each method improves.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Space+Mono:wght@400;700&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0e14;
+    --bg2:#0d121b;
+    --ink:#e8ecf2;
+    --muted:#8a96a8;
+    --faint:#566175;
+    --spine:#f4c95d;
+    --spine-glow:rgba(244,201,93,0.55);
+    --line:#1d2735;
+    --card:#111824;
+    --card-edge:#1f2a3a;
+    /* one accent per band (same pastel family as the timeline post) */
+    --b1:#5ad1c2; --b2:#a78bfa; --b3:#f472b6; --b4:#fb923c; --b5:#7dd3fc;
+    --b6:#bef264; --b7:#f87171; --b8:#e879f9; --b9:#4ade80; --b10:#94a3b8;
+    --col-hi:rgba(244,201,93,0.035);
+    --tip-shadow:0 14px 40px rgba(0,0,0,0.55);
+  }
+  :root[data-theme="light"]{
+    --b1:#0f9b8a; --b2:#7c3aed; --b3:#db2777; --b4:#ea580c; --b5:#0284c7;
+    --b6:#4d7c0f; --b7:#dc2626; --b8:#a21caf; --b9:#15803d; --b10:#475569;
+    --col-hi:rgba(184,134,11,0.05);
+    --tip-shadow:0 14px 36px rgba(20,30,50,0.16);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:
+      radial-gradient(1100px 700px at 80% -5%, rgba(251,146,60,0.07), transparent 60%),
+      radial-gradient(900px 600px at 5% 12%, rgba(90,209,194,0.06), transparent 55%),
+      radial-gradient(1000px 800px at 50% 120%, rgba(167,139,250,0.06), transparent 60%),
+      var(--bg);
+    color:var(--ink);
+    font-family:'Sora',sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;z-index:0;opacity:0.035;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  a{color:inherit}
+
+  /* ---------- HEADER ---------- */
+  header{position:relative;z-index:2;padding:72px 24px 26px;text-align:center;max-width:1000px;margin:0 auto}
+  .kicker{font-family:'Space Mono',monospace;letter-spacing:0.42em;text-transform:uppercase;font-size:11px;color:var(--spine);margin-bottom:22px}
+  h1{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(2.3rem,5.6vw,4.3rem);line-height:0.98;letter-spacing:-0.02em;margin-bottom:18px}
+  h1 em{font-style:italic;color:var(--spine)}
+  .sub{color:var(--muted);font-size:clamp(0.95rem,1.6vw,1.1rem);max-width:680px;margin:0 auto;font-weight:300}
+  .byline{margin-top:18px;font-family:'Space Mono',monospace;font-size:11px;color:var(--faint);letter-spacing:0.15em;text-transform:uppercase}
+
+  section{position:relative;z-index:2}
+  h2{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(1.5rem,3.2vw,2.2rem);letter-spacing:-0.01em;margin-bottom:12px}
+
+  /* ---------- INTRO ---------- */
+  .intro{max-width:1180px;margin:34px auto 0;padding:0 20px}
+  .intro-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:stretch}
+  .panel{
+    background:linear-gradient(180deg,var(--card),var(--bg2));
+    border:1px solid var(--card-edge);border-radius:14px;padding:22px 24px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.25);
+  }
+  .panel p{color:var(--muted);font-weight:300;font-size:14.5px}
+  .stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .stats b{
+    font-family:'Space Mono',monospace;font-weight:700;font-size:11px;color:var(--ink);
+    background:rgba(127,127,127,0.07);border:1px solid var(--card-edge);border-radius:6px;padding:4px 9px;
+  }
+  .stats b span{color:var(--spine)}
+
+  /* per-year bars: one series, one hue */
+  .years h3{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:var(--faint);font-weight:400;margin-bottom:14px}
+  .bars{display:flex;align-items:flex-end;gap:14px;height:190px;padding:0 4px;border-bottom:1px solid var(--line)}
+  .bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;cursor:default;position:relative}
+  .bar .val{font-family:'Space Mono',monospace;font-size:12px;font-weight:700;color:var(--ink);margin-bottom:6px}
+  .bar .fill{width:100%;max-width:46px;background:var(--spine);border-radius:4px 4px 0 0;opacity:0.88;transition:opacity .15s ease}
+  .bar:hover .fill,.bar:focus .fill{opacity:1}
+  .bar:focus{outline:none}
+  .bar:focus-visible .fill{outline:2px solid var(--ink);outline-offset:2px}
+  .bar-axis{display:flex;gap:14px;padding:8px 4px 0}
+  .bar-axis span{flex:1;text-align:center;font-family:'Space Mono',monospace;font-size:11px;color:var(--muted)}
+  .years .note{margin-top:12px;font-size:12px;color:var(--faint)}
+
+  .notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
+  .note-card{border:1px solid var(--card-edge);border-radius:12px;padding:15px 17px;background:rgba(127,127,127,0.03)}
+  .note-card h4{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:var(--spine);margin-bottom:7px;font-weight:700}
+  .note-card p,.note-card li{font-size:12.5px;color:var(--muted);font-weight:300}
+  .note-card ul{list-style:none}
+  .note-card li{margin:3px 0;padding-left:14px;position:relative}
+  .note-card li::before{content:"·";position:absolute;left:3px;color:var(--spine)}
+  .note-card b{color:var(--ink);font-weight:600}
+
+  /* ---------- CONTROLS ---------- */
+  .controls{max-width:1180px;margin:40px auto 14px;padding:0 20px}
+  .controls h2{text-align:center}
+  .controls .lead{text-align:center;color:var(--muted);font-weight:300;font-size:14px;max-width:640px;margin:0 auto 20px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px 10px;justify-content:center}
+  .chip{
+    display:inline-flex;align-items:center;gap:7px;cursor:pointer;
+    font-family:'Space Mono',monospace;font-size:11.5px;color:var(--muted);letter-spacing:0.02em;
+    border:1px solid var(--card-edge);border-radius:40px;padding:5px 12px;background:rgba(127,127,127,0.03);
+    transition:border-color .15s ease,color .15s ease;
+  }
+  .chip:hover,.chip:focus-visible{border-color:var(--c);color:var(--ink);outline:none}
+  .chip i{width:9px;height:9px;border-radius:50%;background:var(--c);display:inline-block}
+  .chip small{color:var(--faint);font-size:10.5px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:12px 18px;justify-content:center;align-items:center;margin-top:18px}
+  .search{position:relative}
+  .search input{
+    width:min(360px,80vw);font:inherit;font-size:13px;color:var(--ink);
+    background:var(--card);border:1px solid var(--card-edge);border-radius:40px;padding:8px 16px 8px 36px;
+  }
+  .search input:focus{outline:none;border-color:var(--spine)}
+  .search::before{content:"⌕";position:absolute;left:14px;top:50%;transform:translateY(-52%);color:var(--faint);font-size:15px}
+  .toggle{display:inline-flex;align-items:center;gap:8px;font-family:'Space Mono',monospace;font-size:11.5px;color:var(--muted);cursor:pointer}
+  .toggle input{accent-color:var(--spine);width:15px;height:15px;cursor:pointer}
+  .count{font-family:'Space Mono',monospace;font-size:11.5px;color:var(--faint);min-width:120px;text-align:center}
+
+  /* ---------- THE MAP ---------- */
+  .mapwrap{max-width:1500px;margin:10px auto 0;padding:0 16px 10px}
+  .map-inner{position:relative}
+  .map{
+    display:grid;grid-template-columns:220px repeat(5,minmax(0,1fr));
+    border:1px solid var(--card-edge);border-radius:16px;
+    background:linear-gradient(180deg,rgba(127,127,127,0.025),transparent);
+  }
+  .yh{
+    position:sticky;top:44px;z-index:8;
+    background:var(--bg);border-bottom:1px solid var(--card-edge);
+    padding:12px 10px 10px;text-align:center;
+  }
+  .yh:first-child{border-top-left-radius:16px}
+  .yh:nth-child(6){border-top-right-radius:16px}
+  .yh .yr{
+    display:inline-block;font-family:'Fraunces',serif;font-weight:900;font-size:1.05rem;color:var(--bg);
+    background:var(--spine);padding:3px 14px;border-radius:40px;box-shadow:0 0 16px var(--spine-glow);
+  }
+  .yh small{display:block;margin-top:5px;font-family:'Space Mono',monospace;font-size:10px;color:var(--faint);letter-spacing:0.12em;text-transform:uppercase}
+  .yh.corner{text-align:left;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--faint);padding-left:18px;display:flex;align-items:center}
+
+  .band{
+    padding:18px 16px 18px 18px;border-top:1px solid var(--line);scroll-margin-top:130px;
+    border-left:3px solid var(--c);
+  }
+  .band .num{font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:0.14em;color:var(--c);font-weight:700}
+  .band h3{font-family:'Fraunces',serif;font-weight:600;font-size:1.12rem;line-height:1.15;margin:4px 0 3px}
+  .band .full{font-family:'Space Mono',monospace;font-size:10.5px;color:var(--faint);margin-bottom:8px}
+  .band .idea{font-size:12.5px;color:var(--muted);font-weight:300}
+  .band .n{display:inline-block;margin-top:10px;font-family:'Space Mono',monospace;font-size:10.5px;color:var(--ink);border:1px solid var(--card-edge);border-radius:6px;padding:2px 7px}
+  .band .xlink{display:block;margin-top:10px;font-family:'Space Mono',monospace;font-size:10.5px;color:var(--spine);text-decoration:none}
+  .band .xlink:hover{text-decoration:underline}
+  .band.flash{animation:flash 1.4s ease}
+  @keyframes flash{0%,40%{background:rgba(244,201,93,0.12)}100%{background:transparent}}
+
+  .cell{padding:12px 12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:9px;min-width:0}
+  .cell.c4{background:var(--col-hi)}
+  .cell .ylab{display:none}
+
+  .pc{
+    position:relative;display:block;text-decoration:none;color:inherit;
+    background:linear-gradient(180deg,var(--card),var(--bg2));
+    border:1px solid var(--card-edge);border-left:3px solid var(--c);border-radius:10px;
+    padding:9px 11px 10px;
+    transition:transform .18s ease,box-shadow .18s ease,opacity .18s ease,border-color .18s ease;
+  }
+  .pc:hover,.pc:focus-visible{transform:translateY(-2px);box-shadow:0 10px 26px rgba(0,0,0,0.35),0 0 0 1px var(--c);outline:none}
+  .pc .nm{display:block;font-weight:600;font-size:13px;line-height:1.25;padding-right:14px}
+  .pc .ext{position:absolute;top:8px;right:9px;font-size:11px;color:var(--faint)}
+  .pc:hover .ext{color:var(--c)}
+  .pc .mt{display:block;font-family:'Space Mono',monospace;font-size:10px;color:var(--faint);margin-top:2px}
+  .pc .sm{display:block;font-size:11.5px;color:var(--muted);font-weight:300;line-height:1.4;margin-top:5px}
+  .pc .tg{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+  .pc .tg i{
+    font-style:normal;font-family:'Space Mono',monospace;font-size:9.5px;letter-spacing:0.04em;
+    border:1px solid var(--card-edge);border-radius:20px;padding:1px 7px;color:var(--muted);
+  }
+  .pc .tg i.an{color:var(--spine);border-color:var(--spine)}
+  .pc.nolink{border-style:dashed;border-left-style:solid}
+  .pc.analysis{background:linear-gradient(180deg,rgba(244,201,93,0.06),var(--bg2))}
+
+  /* lineage tracing + search dimming */
+  .map.tracing .pc:not(.lin){opacity:0.28}
+  .pc.lin{box-shadow:0 0 0 1px var(--c)}
+  .pc.dim{opacity:0.16}
+  .map.tracing .pc.dim.lin{opacity:0.6}
+
+  svg.links{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:5}
+  svg.links path.lk{fill:none;stroke:var(--spine);stroke-width:1.6;opacity:0.5;transition:opacity .15s ease,stroke-width .15s ease}
+  svg.links path.lk.hl{opacity:1;stroke-width:2.4}
+  svg.links.tracing path.lk:not(.hl){opacity:0.08}
+  svg.links.off{display:none}
+
+  /* tooltip */
+  .tip{
+    position:fixed;z-index:10000;pointer-events:none;max-width:330px;
+    background:var(--card);border:1px solid var(--card-edge);border-left:3px solid var(--c,var(--spine));
+    border-radius:10px;padding:10px 13px;box-shadow:var(--tip-shadow);
+    font-size:12px;color:var(--muted);opacity:0;transform:translateY(4px);transition:opacity .12s ease,transform .12s ease;
+  }
+  .tip.on{opacity:1;transform:translateY(0)}
+  .tip .t{color:var(--ink);font-weight:600;font-size:12.5px;line-height:1.3;margin-bottom:5px}
+  .tip .r{font-family:'Space Mono',monospace;font-size:10.5px;margin-top:3px}
+  .tip .r b{color:var(--ink);font-weight:700}
+
+  .loading{grid-column:1 / -1;padding:60px 20px;text-align:center;color:var(--faint);font-family:'Space Mono',monospace;font-size:12px}
+
+  /* ---------- CAVEATS ---------- */
+  .caveats{max-width:900px;margin:46px auto 30px;padding:0 20px}
+  .caveats .panel{border-top:3px solid var(--spine)}
+  .caveats h2{font-size:1.5rem}
+  .caveats ul{list-style:none;margin-top:6px}
+  .caveats li{position:relative;padding-left:18px;margin:8px 0;color:var(--muted);font-size:14px;font-weight:300}
+  .caveats li::before{content:"!";position:absolute;left:2px;top:0;font-family:'Space Mono',monospace;font-weight:700;color:var(--spine)}
+  .caveats .meta{margin-top:14px;padding-top:12px;border-top:1px dashed var(--card-edge);font-family:'Space Mono',monospace;font-size:11.5px;color:var(--faint)}
+  .caveats .meta a{color:var(--spine);text-decoration:none}
+  .caveats .meta a:hover{text-decoration:underline}
+
+  footer{position:relative;z-index:2;text-align:center;padding:30px 20px 50px;color:var(--faint);font-family:'Space Mono',monospace;font-size:11px;letter-spacing:0.1em}
+
+  /* ---------- MEDIUM: keep the grid, scroll sideways ---------- */
+  @media(max-width:1120px){
+    .mapwrap{overflow-x:auto}
+    .map{min-width:1060px}
+    .yh{position:static}
+  }
+  /* ---------- NARROW: stack each band, years as sub-heads ---------- */
+  @media(max-width:760px){
+    .intro-grid,.notes{grid-template-columns:1fr}
+    .mapwrap{overflow-x:visible;padding:0 12px}
+    .map{display:block;min-width:0;border:none;background:none}
+    .yh,.yh.corner{display:none}
+    .band{border:1px solid var(--card-edge);border-left:3px solid var(--c);border-radius:12px;margin-top:22px;background:var(--card)}
+    .cell{border-top:none;padding:6px 0 0 10px}
+    .cell.c4{background:none}
+    .cell.empty{display:none}
+    .cell .ylab{
+      display:block;font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:0.12em;color:var(--spine);
+      margin:8px 0 0;font-weight:700;
+    }
+    svg.links{display:none}
+    .toggle{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="kicker">Research map · LLM compression</div>
+  <h1>Low-rank compression<br>of <em>LLM weights</em></h1>
+  <p class="sub">Papers that compress LLM weights by low-rank factorization, placed by the year each first went public and by what it improves.</p>
+  <div class="byline" id="byline">2013 to December 2026 · 94 papers · 10 bands</div>
+</header>
+
+<section class="intro">
+  <div class="intro-grid">
+    <div class="panel">
+      <h2>The short version</h2>
+      <p id="summary">Loading the map…</p>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div class="panel years">
+      <h3>Papers per first-public year</h3>
+      <div class="bars" id="bars"></div>
+      <div class="bar-axis" id="bar-axis"></div>
+      <p class="note">Counts papers in this collection, not the whole field.</p>
+    </div>
+  </div>
+  <div class="notes">
+    <div class="note-card">
+      <h4>Scope</h4>
+      <p id="scope"></p>
+    </div>
+    <div class="note-card">
+      <h4>How to read</h4>
+      <ul>
+        <li><b>Column</b>: year the paper first went public (usually arXiv). The venue year can be later.</li>
+        <li><b>↳ name</b>: the method it directly builds on; gold arrows draw these links.</li>
+        <li><b>analysis</b>: a study, not a new method.</li>
+      </ul>
+    </div>
+    <div class="note-card">
+      <h4>Using the map</h4>
+      <ul>
+        <li>Hover or focus a card to trace its lineage and see the full paper title.</li>
+        <li>Click a card with <b>↗</b> to open the paper. Dashed cards have no link yet.</li>
+        <li>Filter by name, idea or venue; click a band to jump to its row.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="controls">
+  <h2>The map</h2>
+  <p class="lead">Rows are the ten bands, grouped by what each method improves. Columns are the year each paper first went public.</p>
+  <div class="chips" id="chips"></div>
+  <div class="toolbar">
+    <label class="search"><input id="q" type="search" placeholder="Filter: e.g. Fisher, MoE, ICLR 2026" aria-label="Filter papers"></label>
+    <label class="toggle"><input id="arrows" type="checkbox" checked> Lineage arrows</label>
+    <span class="count" id="count" aria-live="polite"></span>
+  </div>
+</section>
+
+<section class="mapwrap" aria-label="Map of low-rank LLM compression papers by band and year">
+  <div class="map-inner" id="map-inner">
+    <div class="map" id="map">
+      <div class="loading">Loading the map…</div>
+    </div>
+    <svg class="links" id="links" aria-hidden="true">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" style="fill:var(--spine)"></path>
+        </marker>
+      </defs>
+    </svg>
+  </div>
+</section>
+
+<section class="caveats">
+  <div class="panel">
+    <h2>Caveats</h2>
+    <ul id="caveats">
+      <li>Summaries are one-line paraphrases written from abstracts, conference pages and curated paper lists, not from full reads of every paper.</li>
+      <li>Links point to arXiv abstract pages or proceedings pages found during research; entries without a url still need one. Check links and venues before publishing.</li>
+      <li>The collection is broad but not exhaustive; the long tail of minor variants is left out.</li>
+    </ul>
+    <div class="meta" id="caveat-meta">Data: <a href="map.json" download>map.json</a></div>
+  </div>
+</section>
+
+<footer>
+  RESEARCH MAP · LOW-RANK COMPRESSION OF LLM WEIGHTS · EMA PULJAK
+</footer>
+
+<div class="tip" id="tip" role="tooltip"></div>
+
+<noscript><p style="text-align:center;color:#8a96a8;padding:20px">This map needs JavaScript. The raw data is in map.json next to this page.</p></noscript>
+
+<script>
+(function () {
+  "use strict";
+
+  var YEARS = ["≤2022", "2023", "2024", "2025", "2026"];
+  var mapEl = document.getElementById("map");
+  var inner = document.getElementById("map-inner");
+  var svg = document.getElementById("links");
+  var tip = document.getElementById("tip");
+  var cards = {};        // name -> card element
+  var methods = {};      // name -> {m, band}
+  var children = {};     // parent name -> [child names]
+  var data = null;
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function pad(n) { return n < 10 ? "0" + n : String(n); }
+  function fmtDate(iso) {
+    var d = new Date(iso + "T00:00:00");
+    if (isNaN(d)) return iso;
+    return d.getDate() + " " + d.toLocaleString("en-GB", { month: "short" }) + " " + d.getFullYear();
+  }
+  function splitName(name) {
+    var i = name.indexOf(":");
+    return i > 0 ? [name.slice(0, i), name.slice(i + 1).trim()] : [name, ""];
+  }
+  function metaLine(m) {
+    if (m.venue && m.date) return m.venue + " · " + m.date;
+    return m.venue || m.date || "";
+  }
+
+  // Resolve map.json next to this page even if the URL lacks a trailing slash.
+  function dataUrl() {
+    var p = location.pathname;
+    if (!/\/$/.test(p) && !/\.html?$/.test(p)) p += "/";
+    return p.replace(/[^\/]*$/, "") + "map.json";
+  }
+
+  fetch(dataUrl())
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(render)
+    .catch(function (e) {
+      mapEl.innerHTML = "";
+      var msg = el("div", "loading",
+        "Could not load map.json (" + e.message + "). If you opened this file from disk, serve the folder over HTTP instead.");
+      mapEl.appendChild(msg);
+      document.getElementById("summary").textContent = "The map data could not be loaded.";
+    });
+
+  function render(d) {
+    data = d;
+    var all = [];
+    d.bands.forEach(function (b) {
+      b.methods.forEach(function (m) {
+        methods[m.name] = { m: m, band: b };
+        all.push(m);
+        if (m.builds_on) (children[m.builds_on] = children[m.builds_on] || []).push(m.name);
+      });
+    });
+    var linked = all.filter(function (m) { return m.url; }).length;
+    var analyses = all.filter(function (m) { return m.kind === "analysis"; }).length;
+
+    // header + intro text
+    document.getElementById("byline").textContent =
+      "2013 to December 2026 · " + all.length + " papers · " + d.bands.length + " bands · as of " + fmtDate(d.as_of);
+    document.getElementById("summary").textContent = d.summary;
+    document.getElementById("scope").textContent = d.scope;
+    var stats = document.getElementById("stats");
+    [[all.length, "papers"], [d.bands.length, "bands"], [analyses, "analyses"],
+     [countLinks(all), "lineage links"], [linked, "with links"]]
+      .forEach(function (s) {
+        var b = el("b"); var sp = el("span", null, String(s[0]));
+        b.appendChild(sp); b.appendChild(document.createTextNode(" " + s[1])); stats.appendChild(b);
+      });
+
+    renderBars(d.papers_per_year);
+    renderChips(d.bands);
+    renderMap(d.bands);
+    renderCaveats(d, all.length, linked);
+    wire();
+    drawLinks();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawLinks);
+    if (window.ResizeObserver) new ResizeObserver(drawLinks).observe(mapEl);
+    else window.addEventListener("resize", drawLinks);
+  }
+
+  function countLinks(all) { return all.filter(function (m) { return m.builds_on; }).length; }
+
+  function renderBars(ppy) {
+    var bars = document.getElementById("bars"), axis = document.getElementById("bar-axis");
+    var max = Math.max.apply(null, YEARS.map(function (y) { return ppy[y] || 0; }));
+    YEARS.forEach(function (y) {
+      var v = ppy[y] || 0;
+      var b = el("div", "bar"); b.tabIndex = 0; b.setAttribute("role", "img");
+      b.setAttribute("aria-label", y + ": " + v + " papers");
+      b.appendChild(el("span", "val", String(v)));
+      var f = el("div", "fill"); f.style.height = Math.max(2, Math.round(v / max * 150)) + "px";
+      b.appendChild(f);
+      b._tip = { title: y + " · " + v + " papers", rows: [["Share", Math.round(v / totalOf(ppy) * 100) + "% of the collection"]] };
+      bars.appendChild(b);
+      axis.appendChild(el("span", null, y));
+    });
+  }
+  function totalOf(ppy) { return YEARS.reduce(function (s, y) { return s + (ppy[y] || 0); }, 0); }
+
+  function renderChips(bands) {
+    var chips = document.getElementById("chips");
+    bands.forEach(function (b) {
+      var c = el("button", "chip"); c.type = "button";
+      c.style.setProperty("--c", "var(--b" + b.id + ")");
+      c.appendChild(el("i"));
+      c.appendChild(document.createTextNode(b.short_name + " "));
+      c.appendChild(el("small", null, String(b.methods.length)));
+      c.addEventListener("click", function () {
+        var row = document.getElementById("band-" + b.id);
+        if (!row) return;
+        row.scrollIntoView({ behavior: "smooth", block: "start" });
+        row.classList.remove("flash"); void row.offsetWidth; row.classList.add("flash");
+      });
+      chips.appendChild(c);
+    });
+  }
+
+  function renderMap(bands) {
+    mapEl.innerHTML = "";
+    var corner = el("div", "yh corner", "Band ↓  ·  first public →");
+    mapEl.appendChild(corner);
+    var perYear = {};
+    bands.forEach(function (b) { b.methods.forEach(function (m) { perYear[m.first_public_year] = (perYear[m.first_public_year] || 0) + 1; }); });
+    YEARS.forEach(function (y) {
+      var h = el("div", "yh");
+      h.appendChild(el("span", "yr", y));
+      h.appendChild(el("small", null, (perYear[y] || 0) + " papers"));
+      mapEl.appendChild(h);
+    });
+
+    bands.forEach(function (b) {
+      var color = "var(--b" + b.id + ")";
+      var parts = splitName(b.name);
+      var band = el("div", "band"); band.id = "band-" + b.id;
+      band.style.setProperty("--c", color);
+      band.appendChild(el("div", "num", "BAND " + pad(b.id)));
+      band.appendChild(el("h3", null, b.short_name));
+      if (parts[1] && parts[1].toLowerCase() !== b.short_name.toLowerCase()) band.appendChild(el("div", "full", parts[1]));
+      else if (b.name !== b.short_name) band.appendChild(el("div", "full", b.name));
+      band.appendChild(el("p", "idea", b.idea));
+      band.appendChild(el("span", "n", b.methods.length + (b.methods.length === 1 ? " paper" : " papers")));
+      if (b.id === 9) {
+        var x = el("a", "xlink", "→ Tensorization timeline (CNNs to LLMs)");
+        x.href = "../tensorization-timeline/";
+        band.appendChild(x);
+      }
+      mapEl.appendChild(band);
+
+      YEARS.forEach(function (y, yi) {
+        var cell = el("div", "cell c" + yi);
+        var ms = b.methods.filter(function (m) { return m.first_public_year === y; });
+        if (!ms.length) cell.classList.add("empty");
+        cell.appendChild(el("span", "ylab", y));
+        ms.forEach(function (m) { cell.appendChild(makeCard(m, b, color, yi)); });
+        mapEl.appendChild(cell);
+      });
+    });
+  }
+
+  function makeCard(m, b, color, yi) {
+    var c = el(m.url ? "a" : "div", "pc" + (m.url ? "" : " nolink") + (m.kind === "analysis" ? " analysis" : ""));
+    if (m.url) { c.href = m.url; c.target = "_blank"; c.rel = "noopener"; }
+    else c.tabIndex = 0;
+    c.style.setProperty("--c", color);
+    c.dataset.name = m.name;
+    c.dataset.col = yi;
+    c.setAttribute("aria-label", m.name + (m.paper_title ? ": " + m.paper_title : "") + (m.url ? " (opens paper)" : " (no link yet)"));
+    c.appendChild(el("span", "nm", m.name));
+    if (m.url) c.appendChild(el("span", "ext", "↗"));
+    var meta = metaLine(m);
+    if (meta) c.appendChild(el("span", "mt", meta));
+    c.appendChild(el("span", "sm", m.summary));
+    if (m.builds_on || m.kind === "analysis") {
+      var tg = el("span", "tg");
+      if (m.builds_on) tg.appendChild(el("i", null, "↳ " + m.builds_on));
+      if (m.kind === "analysis") tg.appendChild(el("i", "an", "analysis"));
+      c.appendChild(tg);
+    }
+    c._tip = {
+      title: m.paper_title || "Paper title not recorded",
+      color: color,
+      rows: [
+        ["Band", b.short_name],
+        ["First public", m.first_public_year + (m.date ? " (" + m.date + ")" : "")],
+        ["Venue", m.venue || "not listed"],
+        m.builds_on ? ["Builds on", m.builds_on] : null,
+        (children[m.name] || []).length ? ["Extended by", children[m.name].join(", ")] : null,
+        ["Link", m.url ? "click to open" : "none yet"]
+      ].filter(Boolean)
+    };
+    cards[m.name] = c;
+    return c;
+  }
+
+  function renderCaveats(d, total, linked) {
+    var ul = document.getElementById("caveats");
+    ul.innerHTML = "";
+    d.caveats.forEach(function (t) { ul.appendChild(el("li", null, t)); });
+    var meta = document.getElementById("caveat-meta");
+    meta.innerHTML = "";
+    meta.appendChild(document.createTextNode(
+      (total - linked) + " of " + total + " cards have no link yet (shown dashed). Map as of " + fmtDate(d.as_of) + ". Data: "));
+    var a = el("a", null, "map.json"); a.href = "map.json"; a.setAttribute("download", "");
+    meta.appendChild(a);
+  }
+
+  /* ---------- lineage arrows ---------- */
+  function drawLinks() {
+    // keep only <defs>
+    Array.prototype.slice.call(svg.querySelectorAll("path.lk")).forEach(function (p) { p.remove(); });
+    if (getComputedStyle(svg).display === "none") return;
+    var box = inner.getBoundingClientRect();
+    svg.setAttribute("width", inner.scrollWidth);
+    svg.setAttribute("height", inner.scrollHeight);
+    Object.keys(children).forEach(function (parent) {
+      children[parent].forEach(function (child) {
+        var a = cards[parent], b = cards[child];
+        if (!a || !b) return;
+        // Route through the gutters between columns and along the empty top
+        // padding of a band row, so arrows never cross a card.
+        var r1 = a.getBoundingClientRect(), r2 = b.getBoundingClientRect();
+        var c1 = a.parentNode.getBoundingClientRect(), c2 = b.parentNode.getBoundingClientRect();
+        var X = function (v) { return v - box.left; }, Y = function (v) { return v - box.top; };
+        var y1 = Y(r1.top + Math.min(22, r1.height / 2)), y2 = Y(r2.top + Math.min(22, r2.height / 2));
+        var x2 = X(r2.left) - 1, pts;
+        if (+b.dataset.col > +a.dataset.col) {
+          var x1 = X(r1.right), g1 = X(c1.right), g2 = X(c2.left);
+          if (Math.abs(g1 - g2) < 2) pts = [[x1, y1], [g1, y1], [g1, y2], [x2, y2]];
+          else {
+            var lane = Y(c2.top) + 6;
+            pts = [[x1, y1], [g1, y1], [g1, lane], [g2, lane], [g2, y2], [x2, y2]];
+          }
+        } else {
+          // same column: a bracket in the left gutter
+          var g = X(c2.left);
+          pts = [[X(r1.left), y1], [g, y1], [g, y2], [x2, y2]];
+        }
+        var p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        p.setAttribute("d", rounded(pts, 7));
+        p.setAttribute("class", "lk");
+        p.setAttribute("marker-end", "url(#ah)");
+        p.dataset.from = parent; p.dataset.to = child;
+        svg.appendChild(p);
+      });
+    });
+  }
+
+  // Orthogonal polyline with rounded corners.
+  function rounded(pts, r) {
+    var d = "M" + pts[0][0] + "," + pts[0][1];
+    for (var i = 1; i < pts.length - 1; i++) {
+      var p0 = pts[i - 1], p = pts[i], p1 = pts[i + 1];
+      var l0 = Math.hypot(p[0] - p0[0], p[1] - p0[1]), l1 = Math.hypot(p1[0] - p[0], p1[1] - p[1]);
+      var k = Math.min(r, l0 / 2, l1 / 2);
+      if (k < 0.5) { d += " L" + p[0] + "," + p[1]; continue; }
+      var a = [p[0] + (p0[0] - p[0]) / l0 * k, p[1] + (p0[1] - p[1]) / l0 * k];
+      var b = [p[0] + (p1[0] - p[0]) / l1 * k, p[1] + (p1[1] - p[1]) / l1 * k];
+      d += " L" + a[0] + "," + a[1] + " Q" + p[0] + "," + p[1] + " " + b[0] + "," + b[1];
+    }
+    var last = pts[pts.length - 1];
+    return d + " L" + last[0] + "," + last[1];
+  }
+
+  function lineage(name) {
+    var set = {}; set[name] = true;
+    var cur = methods[name] && methods[name].m.builds_on;
+    while (cur && !set[cur]) { set[cur] = true; cur = methods[cur] && methods[cur].m.builds_on; }
+    var stack = [name];
+    while (stack.length) {
+      var n = stack.pop();
+      (children[n] || []).forEach(function (c) { if (!set[c]) { set[c] = true; stack.push(c); } });
+    }
+    return set;
+  }
+
+  function trace(name) {
+    var set = lineage(name);
+    var size = Object.keys(set).length;
+    if (size < 2) return;
+    mapEl.classList.add("tracing"); svg.classList.add("tracing");
+    Object.keys(set).forEach(function (n) { if (cards[n]) cards[n].classList.add("lin"); });
+    Array.prototype.forEach.call(svg.querySelectorAll("path.lk"), function (p) {
+      if (set[p.dataset.from] && set[p.dataset.to]) p.classList.add("hl");
+    });
+  }
+  function untrace() {
+    mapEl.classList.remove("tracing"); svg.classList.remove("tracing");
+    Array.prototype.forEach.call(mapEl.querySelectorAll(".pc.lin"), function (c) { c.classList.remove("lin"); });
+    Array.prototype.forEach.call(svg.querySelectorAll("path.hl"), function (p) { p.classList.remove("hl"); });
+  }
+
+  /* ---------- tooltip ---------- */
+  function showTip(target, x, y) {
+    var t = target._tip; if (!t) return;
+    tip.innerHTML = "";
+    tip.style.setProperty("--c", t.color || "var(--spine)");
+    tip.appendChild(el("div", "t", t.title));
+    t.rows.forEach(function (r) {
+      var row = el("div", "r"); row.appendChild(el("b", null, r[0] + ": ")); row.appendChild(document.createTextNode(r[1]));
+      tip.appendChild(row);
+    });
+    tip.classList.add("on");
+    placeTip(x, y);
+  }
+  function placeTip(x, y) {
+    var w = tip.offsetWidth, h = tip.offsetHeight, pad = 14;
+    var left = x + pad, top = y + pad;
+    if (left + w > window.innerWidth - 8) left = x - w - pad;
+    if (top + h > window.innerHeight - 8) top = y - h - pad;
+    tip.style.left = Math.max(8, left) + "px";
+    tip.style.top = Math.max(8, top) + "px";
+  }
+  function hideTip() { tip.classList.remove("on"); }
+
+  function wire() {
+    function enter(e) {
+      var c = e.target.closest && e.target.closest(".pc, .bar");
+      if (!c) return;
+      var r = c.getBoundingClientRect();
+      var x = e.clientX != null && e.type !== "focusin" ? e.clientX : r.right;
+      var y = e.clientY != null && e.type !== "focusin" ? e.clientY : r.top;
+      showTip(c, x, y);
+      if (c.classList.contains("pc")) trace(c.dataset.name);
+    }
+    function leave(e) {
+      var c = e.target.closest && e.target.closest(".pc, .bar");
+      if (!c) return;
+      if (e.relatedTarget && c.contains(e.relatedTarget)) return;
+      hideTip(); untrace();
+    }
+    [mapEl, document.getElementById("bars")].forEach(function (root) {
+      root.addEventListener("mouseover", enter);
+      root.addEventListener("mouseout", leave);
+      root.addEventListener("focusin", enter);
+      root.addEventListener("focusout", leave);
+      root.addEventListener("mousemove", function (e) { if (tip.classList.contains("on")) placeTip(e.clientX, e.clientY); });
+    });
+    window.addEventListener("scroll", hideTip, { passive: true });
+
+    var q = document.getElementById("q"), count = document.getElementById("count");
+    q.addEventListener("input", function () {
+      var s = q.value.trim().toLowerCase(), n = 0, total = 0;
+      Object.keys(cards).forEach(function (name) {
+        var info = methods[name], m = info.m;
+        var hay = [m.name, m.summary, m.paper_title, m.venue, m.date, m.first_public_year, m.builds_on || "",
+                   m.kind, info.band.name, info.band.short_name].join(" ").toLowerCase();
+        var hit = !s || hay.indexOf(s) !== -1;
+        cards[name].classList.toggle("dim", !hit);
+        total++; if (hit) n++;
+      });
+      count.textContent = s ? n + " of " + total + " match" : "";
+    });
+
+    document.getElementById("arrows").addEventListener("change", function (e) {
+      svg.classList.toggle("off", !e.target.checked);
+      if (e.target.checked) drawLinks();
+    });
+  }
+})();
+</script>
+
+<script src="../../assets/series-nav.js"></script>
+</body>
+</html>

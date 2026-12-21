@@ -1,5 +1,12 @@
 [
   {
+    "slug": "low-rank-llm-compression-map",
+    "title": "Low-Rank Compression of LLM Weights: A Map",
+    "date": "2026-12-15",
+    "blurb": "94 papers that compress LLM weights by low-rank factorization, from pre-LLM roots to December 2026, mapped by year and by what each method improves.",
+    "tags": ["low-rank", "SVD", "LLM compression"]
+  },
+  {
     "slug": "tensorization-timeline",
     "title": "Tensorization Techniques — Timeline Map",
     "date": "2026-06-04",
